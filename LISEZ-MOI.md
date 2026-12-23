@@ -6,7 +6,7 @@ Mascotte interactive qui flotte sur le bureau Windows, hors ligne (Electron + av
 - Raccourci **Nuage** sur le Bureau, ou dans le menu Démarrer (touche Windows, taper « Nuage »).
 - Ou, depuis ce dossier : `npm start`.
 - **Ctrl+Alt+N** : cacher / rappeler Nuage. Clic sur son icône près de l'horloge : le fait toujours apparaître. Clic droit sur Nuage (ou sur l'icône) : menu.
-- **Redémarrer** (par exemple quand Claude a modifié Nuage et le demande) : clic droit sur Nuage, **Redémarrer Nuage**. S'il est fermé : double-clic sur le raccourci **Nuage** du Bureau.
+- **Redémarrer** : clic droit sur Nuage, **Redémarrer Nuage**. S'il est fermé : double-clic sur le raccourci **Nuage** du Bureau.
 - Nuage reste réellement au premier plan (niveau « screen-saver » : sous Windows, le niveau « floating » le laissait passer derrière les autres fenêtres).
 - Diagnostic : lancer Nuage avec la variable `NUAGE_DEBUG_LOG` pointant vers un fichier pour y journaliser la zone cliquable et les glisser-déposer.
 

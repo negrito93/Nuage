@@ -2,7 +2,7 @@
 
 **Un petit compagnon de bureau pour Windows** : un nuage vivant qui flotte sur ton écran (ou dans une « encoche » en haut), réagit à ce que tu fais, discute avec l'IA de ton choix, suit tes agents de code, et se relie à ton téléphone Android.
 
-*A cute desktop companion for Windows (Electron): a living cloud that chats with the AI of your choice (OpenRouter, OpenAI, Gemini, Claude, Ollama…), acts on your PC with your permission, watches your coding agents, and talks to an Android companion app. UI in French.*
+*A cute desktop companion for Windows (Electron): a living cloud that chats with the AI of your choice (OpenRouter, OpenAI, Gemini, Ollama…), acts on your PC with your permission, watches your coding agents, and talks to an Android companion app. UI in French.*
 
 <p align="center">
   <img src="docs/captures/nuage-soleil.png" width="240" alt="Nuage au soleil">
@@ -18,10 +18,10 @@
 
 - **Il habite l'encoche du haut** (à gauche de la pilule, de la couleur du temps qu'il fait), ou flotte sur le bureau, au choix.
 - **Il vit** : il suit la souris, respire, saute, s'endort quand le PC est inactif, se fâche si on le clique trop, prend la couleur de la météo de ta ville (soleil, pluie, orage, neige, nuit).
-- **Chat avec n'importe quelle IA** : OpenRouter (des centaines de modèles avec une seule clé), OpenAI, Gemini, Claude (clé d'API ou abonnement), Ollama et LM Studio en local. Tes clés restent chiffrées sur ton PC.
+- **Chat avec n'importe quelle IA** : OpenRouter (des centaines de modèles avec une seule clé), OpenAI, Gemini, Ollama et LM Studio en local. Tes clés restent chiffrées sur ton PC.
 - **L'IA agit pour toi** : lire et écrire des fichiers, lancer des commandes PowerShell, lire des pages web, utiliser des compétences. Chaque action demande ton accord (Autoriser / Refuser / Toujours).
 - **Compétences et plugins** : ajoute des « skills » (SKILL.md) et des plugins depuis un lien GitHub, une archive .zip ou `/plugin install nom@catalogue`. Toutes les IA du chat s'en servent.
-- **Encoche** en haut de l'écran : chat, suivi en direct de Claude Code (étapes, fichiers modifiés, autorisations, limites), intégrations (GitHub, Stripe, Vercel, Resend, Notion, n8n, Cal.com).
+- **Encoche** en haut de l'écran : chat, suivi en direct de tes agents de code (étapes, fichiers modifiés, autorisations, limites), intégrations (GitHub, Stripe, Vercel, Resend, Notion, n8n, Cal.com).
 - **Glisser un fichier** sur l'encoche : Nuage vient l'avaler et le donne à l'IA, l'envoie par e-mail, au téléphone, ou à la corbeille (annulable).
 - **Voix** : « Hey Nuage » (reconnaissance vocale de Windows, hors ligne) ; réponses lues à voix haute.
 - **Musique et vidéos** : il danse au rythme, mode cinéma en plein écran.
@@ -51,7 +51,7 @@ Ensuite :
 
 - **Voix naturelle** (au lieu de la voix de Windows) : voir [voix-naturelle/LICENCES.txt](voix-naturelle/LICENCES.txt) (Piper + voix françaises, hors ligne).
 - **Pourcentage exact des téléchargements** : charger le dossier `extension-navigateur` comme extension non empaquetée dans Chrome ou Edge (mode développeur).
-- **Suivi de Claude Code** : réglages → « Brancher Nuage à Claude Code » (ajoute des hooks dans `~/.claude/settings.json`, avec une sauvegarde ; « Débrancher » les retire).
+- **Suivi des agents de code** : à brancher dans les réglages (Nuage ajoute des hooks dans la configuration de ton agent, avec une sauvegarde ; « Débrancher » les retire).
 
 ## Nuage de poche (Android)
 
