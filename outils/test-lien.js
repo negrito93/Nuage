@@ -278,6 +278,27 @@ function phone(payload, { id = 'telephone-test', badKey = false } = {}) {
   await p.call('POST', '/v1/boite', { attente: 0, vus: [item.id] })
   assert.ok(events.some(e => e.type === 'outgoing' && e.phase === 'done'))
 
+  // 7 bis. Horloges différentes (PC en retard de 4 h 22) : refusé, mais le PC donne son heure, chiffrée et liée au message
+  const avant = skew
+  skew -= 4.37 * 3600_000
+  const parle = async (t, extra = {}) => {
+    const n = crypto.randomBytes(12).toString('hex')
+    const res = await fetch(`http://127.0.0.1:${p.info.p}/v1/boite`, { method: 'POST', headers: { 'X-Nuage-Appareil': 'telephone-test' }, body: seal(p.key, Buffer.from(JSON.stringify({ t, n, attente: 0, ...extra })), 'POST /v1/boite') })
+    const body = Buffer.from(await res.arrayBuffer())
+    return { n, status: res.status, body: body.length ? JSON.parse(open(p.key, body, 'REP POST /v1/boite').toString('utf8')) : null }
+  }
+  const refusHorloge = () => events.filter(e => e.type === 'refus' && e.raison === 'horloge').length
+  const refuse = await parle(Date.now(), { ajuste: true })
+  assert.equal(refuse.status, 412)
+  assert.equal(refuse.body.n, refuse.n)
+  assert.equal(refusHorloge(), 0, 'un téléphone qui sait se recaler n’est pas signalé')
+  assert.equal((await parle(refuse.body.heure, { ajuste: true })).status, 200, 'accepté à l’heure du PC')
+  assert.equal((await parle(Date.now())).status, 401)
+  assert.equal(refusHorloge(), 1, 'une ancienne appli est signalée')
+  const sansCle = await intrus.call('POST', '/v1/boite', {})
+  assert.equal(sansCle.status, 401, 'mauvaise clé : toujours refusée')
+  skew = avant
+
   // 8. Oublier les téléphones : nouvelle clé, l'ancienne ne marche plus
   link.forget()
   assert.equal((await p.call('POST', '/v1/boite', {})).status, 401)

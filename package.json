@@ -1,7 +1,7 @@
 {
   "name": "nuage-bureau",
   "productName": "Nuage",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Nuage, compagnon de bureau interactif (avatar Bible Strong Avatar Lab)",
   "main": "main.js",

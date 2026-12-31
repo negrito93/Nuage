@@ -44,10 +44,13 @@ public final class LienProtocole {
     // Relève en cours (/v1/boite) : coupée par interrompreAttente() quand le PC annonce du courrier
     private volatile HttpURLConnection attenteEnCours;
     private volatile boolean interrompu;
+    // Heure du PC moins heure du téléphone, apprise quand le PC refuse un message pour cause d'horloge
+    private volatile long decalageHorloge;
 
     /** Erreur du lien : statut HTTP (0 = PC injoignable, -1 = relève coupée exprès : à relancer tout de suite). */
     public static final class LienException extends IOException {
         public final int statut;
+        byte[] reponse; // corps déchiffré du refus, s'il y en a un
 
         LienException(int statut, String message) {
             super(message);
@@ -659,7 +662,15 @@ public final class LienProtocole {
                 }
                 int statut = cx.getResponseCode();
                 hoteActif = hote;
-                if (statut != 200) throw new LienException(statut, "réponse " + statut);
+                if (statut != 200) {
+                    LienException refus = new LienException(statut, "réponse " + statut);
+                    try (InputStream in = cx.getErrorStream()) {
+                        if (in != null) refus.reponse = ouvrir(lire(in), "REP " + methode + " " + chemin);
+                    } catch (GeneralSecurityException | IOException e) {
+                        // refus sans explication (mauvaise clé, PC d'avant la 1.0.2)
+                    }
+                    throw refus;
+                }
                 try (InputStream in = cx.getInputStream()) {
                     return ouvrir(lire(in), "REP " + methode + " " + chemin);
                 } catch (GeneralSecurityException e) {
@@ -701,17 +712,39 @@ public final class LienProtocole {
 
     private JSONObject message(String chemin, JSONObject corps, int lectureMs) throws IOException {
         try {
-            byte[] nonce = new byte[12];
-            alea.nextBytes(nonce);
-            StringBuilder n = new StringBuilder();
-            for (byte b : nonce) n.append(String.format("%02x", b));
-            corps.put("t", System.currentTimeMillis());
-            corps.put("n", n.toString());
-            byte[] reponse = requete("POST", chemin, corps.toString().getBytes(StandardCharsets.UTF_8), lectureMs);
-            return new JSONObject(new String(reponse, StandardCharsets.UTF_8));
+            for (int essai = 0; ; essai++) {
+                byte[] nonce = new byte[12];
+                alea.nextBytes(nonce);
+                StringBuilder n = new StringBuilder();
+                for (byte b : nonce) n.append(String.format("%02x", b));
+                corps.put("t", heurePc());
+                corps.put("n", n.toString());
+                corps.put("ajuste", true);
+                try {
+                    byte[] reponse = requete("POST", chemin, corps.toString().getBytes(StandardCharsets.UTF_8), lectureMs);
+                    return new JSONObject(new String(reponse, StandardCharsets.UTF_8));
+                } catch (LienException e) {
+                    if (essai > 0 || !recaler(e, n.toString())) throw e;
+                }
+            }
         } catch (JSONException e) {
             throw new IOException(e);
         }
+    }
+
+    /** L'heure qu'il est sur le PC (la nôtre tant qu'il ne s'en est pas plaint). */
+    long heurePc() {
+        return System.currentTimeMillis() + decalageHorloge;
+    }
+
+    /** Refus « horloge » : le PC donne son heure, chiffrée, avec notre nonce (une vieille réponse ne passe pas). */
+    private boolean recaler(LienException e, String nonce) throws JSONException {
+        if (e.statut != 412 || e.reponse == null) return false;
+        JSONObject r = new JSONObject(new String(e.reponse, StandardCharsets.UTF_8));
+        long heure = r.optLong("heure");
+        if (heure <= 0 || !nonce.equals(r.optString("n"))) return false;
+        decalageHorloge = heure - System.currentTimeMillis();
+        return true;
     }
 
     // ---------- Messages ----------

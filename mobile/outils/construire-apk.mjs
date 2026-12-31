@@ -1,6 +1,6 @@
 // Construit l'application Android (APK de débogage) et la copie dans ../telephone/nuage-de-poche.apk,
 // d'où Nuage sur le PC la propose au téléphone (QR code « Installer l'appli »).
-// Java 21 et le SDK Android sont dans %LOCALAPPDATA% (aucune variable d'environnement permanente).
+// Java 21 : JAVA_HOME s'il est défini, sinon %LOCALAPPDATA%\Programs\Java\jdk-21* ; SDK Android dans %LOCALAPPDATA%.
 // Usage : node outils/construire-apk.mjs [tâche gradle, par défaut assembleDebug]
 import fs from 'node:fs'
 import path from 'node:path'
@@ -11,10 +11,10 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(here, '..')
 const local = process.env.LOCALAPPDATA
 const javaDir = path.join(local, 'Programs', 'Java')
-const jdk = fs.readdirSync(javaDir).filter(n => n.startsWith('jdk-21')).sort().pop()
+const jdk = process.env.JAVA_HOME || path.join(javaDir, fs.readdirSync(javaDir).filter(n => n.startsWith('jdk-21')).sort().pop())
 const env = {
   ...process.env,
-  JAVA_HOME: path.join(javaDir, jdk),
+  JAVA_HOME: jdk,
   ANDROID_HOME: path.join(local, 'Android', 'Sdk'),
 }
 env.Path = `${path.join(env.JAVA_HOME, 'bin')};${process.env.Path || process.env.PATH}`

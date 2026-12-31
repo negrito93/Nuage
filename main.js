@@ -2357,7 +2357,7 @@ function onLinkEvent(e) {
     lastRefusal = { raison: e.raison, adresse: e.adresse, at: e.at }
     if (first) {
       send('notice', e.raison === 'horloge'
-        ? '📱 Le téléphone essaie de me joindre, mais son heure est fausse : règle-la sur « automatique ».'
+        ? '📱 Le téléphone essaie de me joindre, mais le PC et lui n’ont pas la même heure : règle l’heure des deux sur « automatique ».'
         : '📱 Le téléphone essaie de me joindre avec un ancien QR code : dans l’appli, « Oublier ce PC », puis rescanne le QR code (menu Téléphone, Associer).')
     }
   } else if (e.type === 'signal') {

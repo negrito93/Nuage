@@ -662,6 +662,12 @@ public class LienService extends Service {
             if (etatChat != null) emettre("chat", etatChat);
         } else if ("agents".equals(type)) {
             JSONObject etatAgents = e.optJSONObject("etat");
+            // Fin des demandes : donnée à l'heure du PC, remise à celle du téléphone (horloges différentes)
+            JSONArray demandes = etatAgents == null ? null : etatAgents.optJSONArray("demandes");
+            for (int i = 0; demandes != null && i < demandes.length(); i++) {
+                JSONObject d = demandes.optJSONObject(i);
+                if (d != null && d.optLong("expire") > 0) d.put("expire", d.optLong("expire") + System.currentTimeMillis() - p.heurePc());
+            }
             if (etatAgents != null) principal.post(() -> recevoirAgents(etatAgents));
         } else if ("sonner".equals(type)) {
             principal.post(this::sonner);

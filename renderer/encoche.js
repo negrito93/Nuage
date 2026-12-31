@@ -1662,7 +1662,7 @@ function chargeGlyph(level) {
 const REFUS = {
   cle: 'essaie de joindre le PC avec un ancien QR code. Dans l’appli : « Oublier ce PC », puis « scanner le QR code » (bouton Associer ci-dessous).',
   inconnu: 'a été oublié par le PC. Dans l’appli : « scanner le QR code » (bouton Associer ci-dessous).',
-  horloge: 'a une heure fausse : règle l’heure du téléphone sur « automatique ».',
+  horloge: 'n’a pas la même heure que le PC : règle l’heure des deux sur « automatique ».',
 }
 function phoneDiag(d, online) {
   const g = phone.diag

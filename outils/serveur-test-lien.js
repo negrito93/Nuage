@@ -14,6 +14,7 @@ const bilan = { associe: false, presse: '', source: '', etat: null, signal: '', 
 const link = createLink({
   store: { load: () => saved, save: s => { saved = s } },
   inbox, pcName: 'PC-TEST-JAVA', host: '127.0.0.1', port: 0, udpPort: 0,
+  now: () => Date.now() - 5 * 3600_000, // PC en retard de 5 h : le téléphone doit se caler sur lui (31/12/2026)
   api: async (nom, donnees) => {
     bilan.api = nom
     if (!donnees.texte) throw new Error('message vide')

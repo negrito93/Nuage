@@ -5,6 +5,9 @@
 // - Association par QR code : il contient la clé (32 octets) et les adresses du PC. Chaque message est
 //   chiffré et authentifié (AES-256-GCM, données associées = méthode + chemin) : sans la clé, on ne
 //   peut ni lire ni envoyer. Messages JSON : horodatage + nonce (rejeu refusé).
+// - Horloge fausse d'un côté (31/12/2026 : PC en retard de 4 h, « Connexion impossible, 401 ») : l'appli 1.14
+//   (« ajuste ») reçoit un 412 avec l'heure du PC et son nonce, chiffrés ; elle se cale dessus et recommence aussitôt.
+//   Pas un 401 : HttpURLConnection jette alors le corps de la réponse. Les anciennes applis gardent le 401.
 // - Le téléphone vient chercher son courrier (« boîte », attente longue de 25 s) : presse-papiers,
 //   fichiers à télécharger par morceaux de 1 Mo, notifications, « fais sonner le téléphone ». Il dépose
 //   ses fichiers de la même façon. À chaque relève, il donne son état (batterie, version, chat ouvert),
@@ -259,7 +262,9 @@ function createLink({ store, inbox, pcName = os.hostname(), onEvent = () => {}, 
       throw Object.assign(new Error('clé incorrecte'), { status: 401 })
     }
     const t = now()
-    if (typeof message.t !== 'number' || Math.abs(t - message.t) > SKEW_MS) throw Object.assign(new Error('horloge'), { status: 401 })
+    if (typeof message.t !== 'number' || Math.abs(t - message.t) > SKEW_MS) {
+      throw Object.assign(new Error('horloge'), message.ajuste === true ? { status: 412, reponse: { heure: t, n: message.n } } : { status: 401 })
+    }
     if (typeof message.n !== 'string' || seen.has(message.n)) throw Object.assign(new Error('rejeu'), { status: 409 })
     seen.set(message.n, t)
     if (seen.size > 5000) for (const [n, at] of seen) if (t - at > SKEW_MS) seen.delete(n)
@@ -643,7 +648,9 @@ function createLink({ store, inbox, pcName = os.hostname(), onEvent = () => {}, 
         route(req, res).catch(error => {
           log('lien, requête refusée :', error.message)
           if (error.status === 401) refuse(req, error.message === 'horloge' ? 'horloge' : 'cle')
-          if (!res.headersSent) fail(res, error.status || 500)
+          if (res.headersSent) return
+          if (error.reponse) reply(res, req, error.status, error.reponse)
+          else fail(res, error.status || 500)
         })
       })
       server.requestTimeout = 0 // les attentes longues et les gros morceaux ne sont pas coupés

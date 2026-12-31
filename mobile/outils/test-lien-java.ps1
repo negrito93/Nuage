@@ -12,7 +12,7 @@ try {
   for ($i = 0; $i -lt 50 -and -not (Test-Path $qr); $i++) { Start-Sleep -Milliseconds 200 }
   if (-not (Test-Path $qr)) { throw 'serveur de test absent' }
   $env:NUAGE_TEST_DIR = $dossier # le test lit qr.txt dans ce dossier
-  $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\Java') -Directory -Filter 'jdk-21*' | Sort-Object Name -Descending | Select-Object -First 1).FullName
+  if (-not $env:JAVA_HOME) { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\Java') -Directory -Filter 'jdk-21*' | Sort-Object Name -Descending | Select-Object -First 1).FullName }
   $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
   Push-Location (Join-Path $racine 'android')
   $ErrorActionPreference = 'Continue' # les avertissements de Gradle passent par stderr
